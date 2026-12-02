@@ -1,20 +1,24 @@
 /**
  * Elari birthday calendar — private data source
  *
- * Paste this into the Google Sheet that holds the birthdays:
- *   Extensions → Apps Script → replace everything → Save → Deploy (see README.md).
+ * Paste this into Apps Script (see README.md), then Deploy.
  *
- * Sheet layout (first tab), row 1 = headings:
- *   A: Name      (first name is enough)
- *   B: Birthday  (day and month only, e.g. 14-03 — leave out the year)
+ * It reads the tab TAB of the Sheet SHEET_ID and finds the columns by their heading in row 1:
+ *   NAME_COL      full name (the screen only shows the first word, the first name)
+ *   BIRTHDAY_COL  day and month only, e.g. 14-03 — never the year
+ *   NICK_COL      optional: the name to show when it is not the first word (e.g. "Pieter Bas")
  *
- * The screen only ever gets the names of people whose birthday falls in the
+ * The screen only ever gets the first names of people whose birthday falls in the
  * next DAYS_AHEAD days, and only when it sends the right KEY.
  */
 
 var KEY = 'PUT-YOUR-SECRET-KEY-HERE';   // the same secret as in the PiSignage address after #key=
 var DAYS_AHEAD = 31;
-var SHEET_ID = '';   // optional: the ID from the Sheet's address (between /d/ and /edit). Empty = the Sheet this script belongs to.
+var SHEET_ID = '';   // the ID from the Sheet's address (between /d/ and /edit). Empty = the Sheet this script belongs to.
+var TAB = 'Teams';   // tab name; if it does not exist, the first tab is used
+var NAME_COL = 'Naam';
+var BIRTHDAY_COL = 'Verjaardag';
+var NICK_COL = 'Roepnaam';
 
 function doGet(e) {
   var key = e && e.parameter && e.parameter.key;
@@ -26,10 +30,19 @@ function doGet(e) {
   var y = +Utilities.formatDate(now, tz, 'yyyy');
   var today = Date.UTC(y, +Utilities.formatDate(now, tz, 'M') - 1, +Utilities.formatDate(now, tz, 'd'));
 
+  var rows = (ss.getSheetByName(TAB) || ss.getSheets()[0]).getDataRange().getValues();
+  var head = rows[0].map(function (h) { return String(h).toLowerCase(); });
+  function col(title, fallback) {
+    for (var i = 0; i < head.length; i++) if (head[i].indexOf(title.toLowerCase()) === 0) return i;
+    return fallback;
+  }
+  var cName = col(NAME_COL, 0), cBirthday = col(BIRTHDAY_COL, 1), cNick = col(NICK_COL, -1);
+
   var list = [];
-  ss.getSheets()[0].getDataRange().getValues().slice(1).forEach(function (row) {
-    var name = String(row[0] || '').trim();
-    var dm = dayMonth(row[1], tz);
+  rows.slice(1).forEach(function (row) {
+    var nick = cNick >= 0 ? String(row[cNick] || '').trim() : '';
+    var name = nick || String(row[cName] || '').trim().split(/\s+/)[0];
+    var dm = dayMonth(row[cBirthday], tz);
     if (!name || !dm) return;
     for (var k = 0; k < 2; k++) {
       var day = (dm[1] === 2 && dm[0] === 29 && !isLeap(y + k)) ? 28 : dm[0];
@@ -46,7 +59,7 @@ function doGet(e) {
 // Accepts a real date cell or text like 14-03, 14/03, 14.03 or 14-03-1990 (the year is ignored)
 function dayMonth(v, tz) {
   if (v && typeof v.getTime === 'function') return [+Utilities.formatDate(v, tz, 'd'), +Utilities.formatDate(v, tz, 'M')];
-  var m = String(v || '').trim().match(/^(\d{1,2})[-\/. ](\d{1,2})/);
+  var m = String(v || '').trim().replace(/^'/, '').match(/^(\d{1,2})[-\/. ](\d{1,2})/);
   if (!m) return null;
   var d = +m[1], mo = +m[2];
   return (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? [d, mo] : null;
