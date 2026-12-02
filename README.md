@@ -3,7 +3,7 @@
 Scherm voor de kantoor-tv's (PiSignage), in de [Elari](https://design.elari.nl/home)-huisstijl:
 
 - **Links:** wie er vandaag jarig is, met confetti. Is er niemand jarig, dan staat hier de eerstvolgende verjaardag.
-- **Rechts:** de verjaardagen van de komende 7 dagen, met daaronder een paar die daarna komen.
+- **Rechts:** de verjaardagen van de komende 14 dagen (datum en naam). Is er niemand jarig, dan staat alleen deze lijst op het scherm.
 
 Probeer het uiterlijk met nepnamen: `https://aron-over.github.io/aftellen-elari/#demo=1`
 

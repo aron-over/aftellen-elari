@@ -135,6 +135,7 @@
   }
   .row .date { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 700; white-space: nowrap; }
   .row .name { font-weight: 500; overflow-wrap: anywhere; }
+  #week.many .row { padding: 1.2vh 2vw; font-size: min(2vw, 3.4vh); }
   .none { padding: 3vh 2vw; font-size: min(2vw, 3.6vh); color: var(--muted); }
 
   /* No birthday today: only the upcoming list, across the whole screen */
@@ -142,6 +143,7 @@
   .content.solo .hero { display: none; }
   .content.solo .side h2 { font-size: min(5vw, 9vh); }
   .content.solo .row { font-size: min(3vw, 5vh); }
+  .content.solo #week.many .row { font-size: min(2.4vw, 4vh); }
   .content.solo .none { font-size: min(3vw, 5vh); }
 
   .notice { position: fixed; left: 5vw; bottom: 2vh; font-size: min(1.2vw, 2.2vh); color: var(--muted); z-index: 2; }
@@ -213,14 +215,14 @@
     en: {
       locale: 'en-GB', today: 'Today', happy: 'Happy birthday', and: ' & ',
       week: 'Upcoming birthdays', tomorrow: 'tomorrow', inDays: function (n) { return 'in ' + n + ' days'; },
-      noWeek: 'No birthdays in the next 7 days', later: 'Later: ', nextUp: 'Next birthday',
+      noWeek: 'No birthdays in the next 14 days', later: 'Later: ', nextUp: 'Next birthday',
       nothing: 'No birthdays coming up', noKey: 'No key in the address. Add #key=… (see README).',
       badKey: 'The key was not accepted.', offline: 'Could not load the birthdays, trying again…'
     },
     nl: {
       locale: 'nl-NL', today: 'Vandaag', happy: 'Gefeliciteerd', and: ' & ',
       week: 'Komende verjaardagen', tomorrow: 'morgen', inDays: function (n) { return 'over ' + n + ' dagen'; },
-      noWeek: 'Geen verjaardagen de komende 7 dagen', later: 'Daarna: ', nextUp: 'Eerstvolgende verjaardag',
+      noWeek: 'Geen verjaardagen de komende 14 dagen', later: 'Daarna: ', nextUp: 'Eerstvolgende verjaardag',
       nothing: 'Geen verjaardagen in zicht', noKey: 'Geen sleutel in het adres. Voeg #key=… toe (zie README).',
       badKey: 'De sleutel werd niet geaccepteerd.', offline: 'Verjaardagen konden niet geladen worden, opnieuw proberen…'
     }
@@ -386,6 +388,7 @@
 
   /* ---------- Dates (always Dutch time, whatever the player's clock zone) ---------- */
   var DAY = 864e5;
+  var DAYS_SHOWN = 14;   // how many days ahead the upcoming list shows
   function todayUTC() {
     var p = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: 'numeric', day: 'numeric' })
@@ -453,7 +456,7 @@
     });
     var days = Object.keys(byDay).map(function (k) { return byDay[k]; }).sort(function (a, b) { return a.t - b.t; });
     var now = days.filter(function (d) { return d.inDays === 0; })[0];
-    var week = days.filter(function (d) { return d.inDays >= 1 && d.inDays <= 7; });
+    var week = days.filter(function (d) { return d.inDays >= 1 && d.inDays <= DAYS_SHOWN; });
 
     // Birthday today: big party on the left, upcoming on the right. Otherwise only the upcoming list.
     var hero = $('hero');
@@ -470,7 +473,8 @@
       hero.innerHTML = '';
     }
 
-    // Upcoming: the next 7 days, date and name
+    // Upcoming: the next DAYS_SHOWN days, date and name (smaller rows when there are many)
+    $('week').classList.toggle('many', week.length > 5);
     $('week').innerHTML = !birthdays ? '' : week.length ? week.map(function (d) {
       return '<div class="row tile">' +
         '<div class="date">' + esc(fmt(d.t, { weekday: 'short', day: 'numeric', month: 'short' })) + '</div>' +
