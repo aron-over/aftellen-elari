@@ -2,7 +2,7 @@
 
 Scherm voor de kantoor-tv's (PiSignage), in de [Elari](https://design.elari.nl/home)-huisstijl:
 
-- **Links:** wie er vandaag jarig is, met confetti. Is er niemand jarig, dan staat hier de eerstvolgende verjaardag.
+- **Links:** wie er vandaag jarig is, met confetti. Op maandag ook "Happy belated birthday" voor wie in het weekend jarig was.
 - **Rechts:** de verjaardagen van de komende 14 dagen (datum en naam). Is er niemand jarig, dan staat alleen deze lijst op het scherm.
 
 Probeer het uiterlijk met nepnamen: `https://aron-over.github.io/aftellen-elari/#demo=1`
@@ -12,7 +12,7 @@ Probeer het uiterlijk met nepnamen: `https://aron-over.github.io/aftellen-elari/
 De site is openbaar (dat is nodig voor PiSignage), maar **er staan geen namen of datums in de site zelf.**
 
 - De verjaardagen staan in de **Teamlijst Elari** (Google Sheet, tabblad Teams, kolom "Verjaardag") binnen de Elari Google-omgeving. Die deel je met niemand.
-- Een klein scriptje (`apps-script/Code.gs`) geeft alleen de **voornamen + dag/maand van de komende 31 dagen** door, en alleen als het scherm de juiste **geheime sleutel** meestuurt.
+- Een klein scriptje (`apps-script/Code.gs`) geeft alleen de **voornamen + dag/maand van de afgelopen 2 en de komende 31 dagen** door, en alleen als het scherm de juiste **geheime sleutel** meestuurt.
 - De sleutel staat alleen in het adres dat je in PiSignage invult (na een `#`, zodat hij niet naar GitHub gaat), niet in de code.
 - Zet alleen de voornaam (en eventueel de eerste letter van de achternaam) en dag-maand in de Sheet, **geen geboortejaar**. Dan is er zo min mogelijk persoonlijke informatie.
 - Vraag collega's even of ze het oké vinden dat hun verjaardag op het scherm komt (of laat ze zich kunnen afmelden). Wie niet wil, zet je er gewoon niet in.

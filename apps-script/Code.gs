@@ -14,6 +14,7 @@
 
 var KEY = 'PUT-YOUR-SECRET-KEY-HERE';   // the same secret as in the PiSignage address after #key=
 var DAYS_AHEAD = 31;
+var DAYS_BACK = 2;    // also the last 2 days, so on Monday the screen can still congratulate the weekend birthdays
 var SHEET_ID = '';   // the ID from the Sheet's address (between /d/ and /edit). Empty = the Sheet this script belongs to.
 var TAB = 'Teams';   // tab name; if it does not exist, the first tab is used
 var NAME_COL = 'Naam';
@@ -44,10 +45,10 @@ function doGet(e) {
     var name = nick || String(row[cName] || '').trim().split(/\s+/)[0];
     var dm = dayMonth(row[cBirthday], tz);
     if (!name || !dm) return;
-    for (var k = 0; k < 2; k++) {
+    for (var k = -1; k < 2; k++) {
       var day = (dm[1] === 2 && dm[0] === 29 && !isLeap(y + k)) ? 28 : dm[0];
       var diff = Math.round((Date.UTC(y + k, dm[1] - 1, day) - today) / 864e5);
-      if (diff >= 0) {
+      if (diff >= -DAYS_BACK) {
         if (diff <= DAYS_AHEAD) list.push({ name: name, day: dm[0], month: dm[1] });
         break;
       }
@@ -68,7 +69,7 @@ function dayMonth(v, tz) {
 // Check in the Apps Script editor: choose "test" at the top, click Run, then look at the log below
 function test() {
   var r = JSON.parse(doGet({ parameter: { key: KEY } }).getContent());
-  Logger.log(r.error ? 'Key not set' : r.birthdays.length + ' birthdays in the next ' + DAYS_AHEAD + ' days');
+  Logger.log(r.error ? 'Key not set' : r.birthdays.length + ' birthdays from ' + DAYS_BACK + ' days ago to ' + DAYS_AHEAD + ' days ahead');
 }
 
 function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
