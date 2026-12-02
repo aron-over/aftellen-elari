@@ -120,31 +120,41 @@
   :root[data-theme="dark"] .hero.party .pill { background: var(--black); color: var(--white); }
   .hero.empty h1 { font-size: min(4.5vw, 8vh); }
 
-  /* ---- Right: coming 7 days ---- */
-  .side { display: flex; flex-direction: column; gap: 2vh; min-height: 0; }
+  /* ---- Upcoming birthdays: a grid of blocks ----
+     The script sets --cols, --rows and --rowh (row height) to fit the number of birthdays. */
+  .side { display: flex; flex-direction: column; gap: 2.4vh; min-height: 0; }
   .side h2 { font-size: min(3vw, 5.4vh); }
-  #week { display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; overflow: hidden; }
-  .row {
+  #week {
     display: grid;
-    grid-template-columns: 6.5em 1fr;
-    align-items: center;
-    gap: 1.6vw;
-    padding: 2vh 2vw;
-    flex-shrink: 0;
-    font-size: min(2.4vw, 4.2vh);
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    grid-auto-rows: var(--rowh, 20vh);
+    gap: 1.4vw;
+    font-size: min(1.7vw, 3vh);
   }
-  .row .date { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 700; white-space: nowrap; }
-  .row .name { font-weight: 500; overflow-wrap: anywhere; }
-  #week .tile { box-shadow: none; }   /* the list clips shadows, which drew square corners */
-  #week.many .row { padding: 1.2vh 2vw; font-size: min(2vw, 3.4vh); }
-  .none { padding: 3vh 2vw; font-size: min(2vw, 3.6vh); color: var(--muted); }
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.6vh 1.6vw;
+    min-width: 0;
+    overflow: hidden;
+    box-shadow: none !important;
+  }
+  .card .wd { font-size: .62em; font-weight: 500; color: var(--muted); }
+  .card .dt { font-size: 1.9em; white-space: nowrap; }
+  .card .name { font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+  .card.first { background: var(--lilac); color: var(--black); }
+  .card.first .wd { color: var(--black); opacity: .7; }
+  .none { padding: 3vh 2vw; font-size: min(2vw, 3.6vh); color: var(--muted); grid-column: 1 / -1; align-self: start; }
 
-  /* No birthday today: only the upcoming list, across the whole screen */
+  /* No birthday today: only the upcoming blocks, across the whole screen, a bit lower */
   .content.solo { grid-template-columns: 1fr; }
   .content.solo .hero { display: none; }
+  .content.solo .side { justify-content: center; gap: 4vh; padding-bottom: 4vh; }
   .content.solo .side h2 { font-size: min(5vw, 9vh); }
-  .content.solo .row { font-size: min(3vw, 5vh); }
-  .content.solo #week.many .row { font-size: min(2.4vw, 4vh); }
+  .content.solo #week { gap: 1.6vw; font-size: min(2.4vw, 4.2vh); }
+  .content.solo #week.small { font-size: min(1.8vw, 3.4vh); }
+  .content.solo .card { padding: 3.4vh 2vw; }
   .content.solo .none { font-size: min(3vw, 5vh); }
 
   main.waiting .content { visibility: hidden; }
@@ -161,7 +171,8 @@
     .label, .pill, #today, .hero .when { font-size: 4vw; }
     .side h2 { font-size: 7vw; }
     .content.solo .side h2 { font-size: 9vw; }
-    .row, .content.solo .row { padding: 3vw 4vw; gap: 3vw; font-size: 4.6vw; }
+    #week, .content.solo #week, .content.solo #week.small { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 3vw; font-size: 4.6vw; }
+    .card, .content.solo .card { padding: 4vw; gap: 2vw; }
     .none, .content.solo .none { font-size: 4vw; }
   }
 </style>
@@ -493,11 +504,23 @@
       hero.innerHTML = '';
     }
 
-    // Upcoming: the next DAYS_SHOWN days, date and name (smaller rows when there are many)
-    $('week').classList.toggle('many', week.length > 5);
-    $('week').innerHTML = !birthdays ? '' : week.length ? week.map(function (d) {
-      return '<div class="row tile">' +
-        '<div class="date">' + esc(fmt(d.t, { weekday: 'short', day: 'numeric', month: 'short' })) + '</div>' +
+    // Upcoming: the next DAYS_SHOWN days as blocks with date and name, sized to fit
+    var n = week.length, solo = !now, w = $('week'), cols, rows;
+    if (solo) {
+      cols = n <= 4 ? 4 : n <= 8 ? 4 : n <= 10 ? 5 : 6;
+      rows = Math.max(1, Math.ceil(n / cols));
+      w.style.setProperty('--rowh', Math.min(30, 64 / rows - 1.5) + 'vh');
+    } else {
+      cols = 2;
+      rows = Math.max(1, Math.ceil(n / cols));
+      w.style.setProperty('--rowh', Math.min(24, 70 / rows - 1.4) + 'vh');
+    }
+    w.style.setProperty('--cols', cols);
+    w.classList.toggle('small', solo && (cols > 4 || rows > 2));
+    w.innerHTML = !birthdays ? '' : n ? week.map(function (d, i) {
+      return '<div class="card tile' + (i === 0 ? ' first' : '') + '">' +
+        '<div><div class="wd">' + esc(fmt(d.t, { weekday: 'long' })) + '</div>' +
+        '<div class="big dt">' + esc(fmt(d.t, { day: 'numeric', month: 'short' })) + '</div></div>' +
         '<div class="name">' + esc(joinNames(d.names)) + '</div></div>';
     }).join('') : '<div class="none tile">' + esc(T.noWeek) + '</div>';
   }
