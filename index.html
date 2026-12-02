@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nova starts in... · Elari</title>
+<title>Birthdays · Elari</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -21,16 +22,18 @@
     --fg: var(--ink);
     --tile: var(--white);
     --muted: #5c5c5c;
-    --accent-bg: var(--ink);
-    --accent-fg: var(--white);
+    --party-bg: var(--ink);
+    --party-fg: var(--white);
+    --party-name: var(--citrus);
   }
   :root[data-theme="dark"] {
     --bg: var(--ink);
     --fg: var(--white);
     --tile: #242424;
     --muted: #a3a3a3;
-    --accent-bg: var(--lilac);
-    --accent-fg: var(--black);
+    --party-bg: var(--lilac);
+    --party-fg: var(--black);
+    --party-name: var(--black);
   }
 
   * { box-sizing: border-box; margin: 0; }
@@ -44,100 +47,118 @@
   }
   body.idle { cursor: none; }
 
-  /* Brand shape: organic shapes with a sprayed, grainy edge (drawn in the script below) */
-  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-
-  #spray {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
+  #spray, #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #confetti { z-index: 1; }
 
   main {
     position: relative;
     height: 100vh;
     height: 100dvh;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
+    gap: 4vh;
     padding: 5vh 5vw;
   }
 
+  header { display: flex; justify-content: space-between; align-items: center; }
   .logo { height: 6vh; width: auto; color: var(--fg); }
+  #today { font-size: min(1.8vw, 3.2vh); font-weight: 500; }
 
-  .centre {
-    align-self: center;
-    display: flex;
-    flex-direction: column;
-    gap: 5vh;
-  }
-
-  h1 {
-    font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
-    font-weight: 700;
-    font-size: min(8vw, 13vh);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    max-width: 18ch;
-  }
-
-  .timer {
+  .content {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2vw;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 2.5vw;
+    min-height: 0;
   }
-  .unit {
+
+  .tile {
     background: var(--tile);
     border-radius: min(2.4vw, 4vh);
-    padding: 3vh 2vw 3.5vh;
-    display: flex;
-    flex-direction: column;
-    gap: 1vh;
     box-shadow: 0 16px 32px rgba(0, 0, 0, .07);
   }
-  :root[data-theme="dark"] .unit { box-shadow: none; }
-  .unit:first-child { background: var(--accent-bg); color: var(--accent-fg); }
-  .unit:first-child .label { color: var(--accent-fg); opacity: .75; }
-
-  .value {
-    font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
-    font-weight: 700;
-    font-size: min(11vw, 22vh);
-    line-height: .95;
-    letter-spacing: -0.03em;
-    display: flex;
-  }
-  /* Fixed width per digit so nothing jumps around */
-  .value span { display: inline-block; width: .6em; text-align: center; }
+  :root[data-theme="dark"] .tile { box-shadow: none; }
 
   .label {
     font-size: min(1.8vw, 3.2vh);
     font-weight: 500;
     color: var(--muted);
-    text-transform: lowercase;
+  }
+  .big {
+    font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
-  footer {
+  /* ---- Left: today / next birthday ---- */
+  .hero {
+    padding: 6vh 4vw;
     display: flex;
-    justify-content: space-between;
-    align-items: end;
-    font-size: min(1.6vw, 3vh);
+    flex-direction: column;
+    justify-content: center;
+    gap: 3vh;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .hero h1 { font-size: min(7vw, 12vh); overflow-wrap: anywhere; }
+  .hero h1.s2 { font-size: min(5.5vw, 9.5vh); }
+  .hero h1.s3 { font-size: min(4.2vw, 7.5vh); }
+  .hero .when { font-size: min(2.4vw, 4.2vh); font-weight: 500; }
+  .hero.party { background: var(--party-bg); color: var(--party-fg); }
+  .hero.party .label { color: var(--party-fg); opacity: .75; }
+  .hero.party h1 { color: var(--party-name); }
+  .hero .greeting { font-size: min(4vw, 7vh); }
+  .pill {
+    align-self: flex-start;
+    background: var(--citrus);
+    color: var(--black);
+    border-radius: 999px;
+    padding: .5vh 1.4vw;
+    font-size: min(1.8vw, 3.2vh);
     font-weight: 500;
   }
+  :root[data-theme="dark"] .hero.party .pill { background: var(--black); color: var(--white); }
+  .hero.empty h1 { font-size: min(4.5vw, 8vh); }
 
-  .done h1 { font-size: min(8vw, 13vh); max-width: 22ch; }
-  .done .timer { display: none; }
-  .done .centre { align-self: center; }
+  /* ---- Right: coming 7 days ---- */
+  .side { display: flex; flex-direction: column; gap: 2vh; min-height: 0; }
+  .side h2 { font-size: min(3vw, 5.4vh); }
+  #week { display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; overflow: hidden; }
+  .row {
+    display: grid;
+    grid-template-columns: min(6vw, 10vh) 1fr auto;
+    align-items: center;
+    gap: 1.6vw;
+    padding: 1.6vh 1.6vw;
+    flex-shrink: 0;
+  }
+  .date { text-align: center; }
+  .date .num { font-size: min(3.4vw, 6vh); }
+  .date .wd { font-size: min(1.3vw, 2.3vh); font-weight: 500; color: var(--muted); text-transform: lowercase; }
+  .row .name { font-size: min(2.4vw, 4.2vh); font-weight: 500; overflow-wrap: anywhere; }
+  .row .in { font-size: min(1.5vw, 2.6vh); color: var(--muted); white-space: nowrap; }
+  .row.soon { background: var(--lilac); color: var(--black); }
+  .row.soon .wd, .row.soon .in { color: var(--black); opacity: .7; }
+  .none { padding: 3vh 1.6vw; font-size: min(2vw, 3.6vh); color: var(--muted); }
+  #later { font-size: min(1.6vw, 2.9vh); color: var(--muted); line-height: 1.5; }
+  #later b { color: var(--fg); font-weight: 500; }
+
+  .notice { position: fixed; left: 5vw; bottom: 2vh; font-size: min(1.2vw, 2.2vh); color: var(--muted); z-index: 2; }
 
   /* Portrait/narrow (e.g. checking on a phone) */
   @media (max-aspect-ratio: 1/1) {
-    .timer { grid-template-columns: repeat(2, 1fr); }
-    h1 { font-size: 11vw; }
-    .done h1 { font-size: 10vw; max-width: none; }
-    .value { font-size: 16vw; }
-    .label { font-size: 3.5vw; }
-    footer { font-size: 3.2vw; }
+    body { overflow: auto; }
+    main { height: auto; min-height: 100vh; padding: 5vw; }
+    .content { grid-template-columns: 1fr; }
+    .hero { padding: 8vw 6vw; }
+    .hero h1 { font-size: 12vw; } .hero h1.s2 { font-size: 10vw; } .hero h1.s3 { font-size: 8vw; }
+    .hero .greeting { font-size: 8vw; }
+    .label, .pill, #today, .hero .when { font-size: 4vw; }
+    .side h2 { font-size: 7vw; }
+    .row { grid-template-columns: 14vw 1fr auto; padding: 3vw; gap: 3vw; }
+    .date .num { font-size: 8vw; } .date .wd, .row .in, #later { font-size: 3.4vw; }
+    .row .name { font-size: 5vw; }
+    .none { font-size: 4vw; }
   }
 </style>
 </head>
@@ -145,60 +166,74 @@
 <canvas id="spray" aria-hidden="true"></canvas>
 
 <main id="app">
-  <svg class="logo" viewBox="0 0 828 300" role="img" aria-label="Elari">
+  <header>
+    <svg class="logo" viewBox="0 0 828 300" role="img" aria-label="Elari">
     <g fill="currentColor">
       <path d="M179.204 239.674c-1.308 21.522-23.545 60.327-80.119 60.327S0 260.218 0 201.196 44.8 105 97.123 104.674c46.763-.326 77.503 22.174 78.157 56.74.654 43.043-81.427 63.26-96.142 68.152 10.464 14.021 25.18 22.174 43.492 22.174 19.621 0 34.991-7.826 41.858-17.283 5.559-5.543 15.043-3.261 14.389 5.544zM62.46 168.914c0 10.434 1.308 20.869 3.597 30 7.521.326 14.388 0 19.620-.653 17.332-3.261 26.816-15.326 26.816-42.065-.327-17.282-10.138-30.978-23.218-30.978-16.024 0-26.815 17.935-26.815 43.696M198.825 288.587v-1.63c0-11.413 15.369-15.652 15.369-33.587V74.674c0-18.26-15.369-23.478-15.369-33.260v-1.631c0-4.240 3.597-6.196 8.502-9.130l59.189-28.696c11.119-5.544 17.986 1.304 17.986 8.152V253.37c0 17.935 17.332 22.174 17.332 33.587v1.63c0 4.565-3.924 7.500-9.483 7.500h-84.697c-5.559 0-9.156-2.608-9.156-7.500zM528.782 285.652c0 10.109-22.891 13.044-44.474 13.044-23.545 0-34.990-4.566-37.934-18.913C438.199 291.196 422.502 300 396.668 300c-41.858 0-74.232-19.239-74.232-59.348s33.356-59.674 70.635-59.674c16.351 0 29.758 3.913 39.569 9.783v-1.305c-4.578-46.304-7.521-66.195-27.796-66.195-27.143 0-16.024 52.500-51.015 52.500-16.350 0-27.469-10.109-27.469-25.435 0-31.957 38.588-45.652 78.484-45.652 52.649 0 88.947 30.652 95.488 78.913l8.502 70.109c3.597 27.717 19.948 21.195 19.948 31.956m-90.256-33.913-1.635-17.935c-2.616-23.478-13.081-32.608-24.199-32.608s-19.948 10.434-19.948 26.739c0 27.717 9.484 52.174 25.507 52.174 13.081 0 20.275-15 20.275-28.044zM710.275 143.152c0 19.566-7.521 36.848-30.085 36.848-35.645 0-19.621-36.848-39.242-36.848-12.427 0-14.389 20.218-14.389 37.500v72.718c0 17.935 20.929 22.826 20.929 33.587v1.630c0 4.565-3.924 7.500-9.483 7.500h-84.370c-5.559 0-9.483-2.608-9.483-7.500v-1.630c0-11.087 15.696-15.652 15.696-33.587v-77.935c0-18.261-18.966-19.891-18.966-31.304v-1.305c0-4.565 3.270-8.152 9.156-11.413l55.265-25.761c10.138-4.565 14.062.653 14.062 8.479v28.695c8.502-25.108 27.142-38.804 54.284-38.804 23.218 0 36.953 16.956 36.953 38.804zM724.336 288.587v-1.631c0-11.413 15.697-15.978 15.697-33.913v-74.347c0-17.935-15.697-23.479-15.697-32.935v-1.631c0-4.239 3.598-6.195 9.157-9.130l59.189-29.022c11.119-5.543 17.659.652 17.659 8.152v138.587c0 17.935 17.659 22.826 17.659 33.913v1.631c0 4.565-3.924 7.500-9.810 7.500h-84.370c-5.886 0-9.484-2.609-9.484-7.500zm6.541-242.283c0-22.174 17.985-39.130 45.128-39.130 27.142 0 44.801 16.956 44.801 39.130s-17.986 39.130-44.801 39.130-45.128-17.282-45.128-39.130"/>
       <path d="M55.593 192.391s55.265 3.587 56.9-38.478c.981-27.391 7.521 55.109 7.521 55.109H51.341l4.252-16.305z"/>
     </g>
   </svg>
+    <span id="today"></span>
+  </header>
 
-  <section class="centre">
-    <h1 id="title"></h1>
-    <div class="timer">
-      <div class="unit"><div class="value" id="d"></div><div class="label" id="ld">days</div></div>
-      <div class="unit"><div class="value" id="h"></div><div class="label" id="lh">hours</div></div>
-      <div class="unit"><div class="value" id="m"></div><div class="label" id="lm">minutes</div></div>
-      <div class="unit"><div class="value" id="s"></div><div class="label" id="ls">seconds</div></div>
+  <section class="content">
+    <div class="hero tile" id="hero"></div>
+    <div class="side">
+      <h2 class="big" id="weekTitle"></h2>
+      <div id="week"></div>
+      <div id="later"></div>
     </div>
   </section>
-
-  <footer>
-    <span id="date"></span>
-    <span id="sub"></span>
-  </footer>
 </main>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div class="notice" id="notice"></div>
 
 <script>
   /* ================= SETTINGS =================
-     Change the defaults here, or pass them in the URL:
-     ?date=2026-12-18T16:00&title=Almost%20time%20for%20the%20Christmas%20party&theme=dark
+     The birthdays are NOT in this file (this site is public). They live in a private
+     Google Sheet; a small Google Apps Script hands out only the coming weeks, and only
+     to someone who knows the secret key. See README.md for the setup.
+
+     Pass the key in the address after a # so it is never sent to GitHub:
+       https://aron-over.github.io/aftellen-elari/#key=YOUR-SECRET-KEY
+     Optional: &lang=nl  &theme=dark  &demo=1 (fake names, to try out the look)
   */
   var CONFIG = {
-    date: '2026-10-12T09:00:00+02:00',   // local time (YYYY-MM-DDTHH:MM)
-    title: 'Nova starts in...',
-    done: 'NOW we start working on Nova! Good luck everyone',
-    text: '',                             // small text bottom right
-    theme: 'light'                        // 'light' or 'dark'
+    source: '',          // the Apps Script web app address ending in /exec (see README)
+    lang: 'en',          // 'en' or 'nl'
+    theme: 'light'       // 'light' or 'dark'
   };
   /* ============================================ */
 
-  var q = new URLSearchParams(location.search);
-  ['date', 'title', 'done', 'text', 'theme'].forEach(function (k) {
-    if (q.get(k)) CONFIG[k] = q.get(k);
-  });
+  var params = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
+  ['source', 'lang', 'theme'].forEach(function (k) { if (params.get(k)) CONFIG[k] = params.get(k); });
+  var KEY = params.get('key') || '';
+  var DEMO = params.has('demo');
 
-  var target = new Date(CONFIG.date);
-  var $ = function (id) { return document.getElementById(id); };
-
+  var TEXT = {
+    en: {
+      locale: 'en-GB', today: 'Today', happy: 'Happy birthday', and: ' & ',
+      week: 'Next 7 days', tomorrow: 'tomorrow', inDays: function (n) { return 'in ' + n + ' days'; },
+      noWeek: 'No birthdays in the next 7 days', later: 'Later: ', nextUp: 'Next birthday',
+      nothing: 'No birthdays coming up', noKey: 'No key in the address. Add #key=… (see README).',
+      badKey: 'The key was not accepted.', offline: 'Could not load the birthdays, trying again…'
+    },
+    nl: {
+      locale: 'nl-NL', today: 'Vandaag', happy: 'Gefeliciteerd', and: ' & ',
+      week: 'Komende 7 dagen', tomorrow: 'morgen', inDays: function (n) { return 'over ' + n + ' dagen'; },
+      noWeek: 'Geen verjaardagen de komende 7 dagen', later: 'Daarna: ', nextUp: 'Eerstvolgende verjaardag',
+      nothing: 'Geen verjaardagen in zicht', noKey: 'Geen sleutel in het adres. Voeg #key=… toe (zie README).',
+      badKey: 'De sleutel werd niet geaccepteerd.', offline: 'Verjaardagen konden niet geladen worden, opnieuw proberen…'
+    }
+  };
+  var T = TEXT[CONFIG.lang] || TEXT.en;
+  document.documentElement.lang = CONFIG.lang;
   document.documentElement.dataset.theme = CONFIG.theme;
-  $('title').textContent = CONFIG.title;
-  $('sub').textContent = CONFIG.text;
-  $('date').textContent = isNaN(target) ? 'Invalid date: ' + CONFIG.date :
-    target.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' }) +
-    ' · ' + target.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 
-  /* ---------- Brand shape spray ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+/* ---------- Brand shape spray ----------
      Each shape is a group of circles that melt together (metaballs). The core is solid;
      towards the edge every pixel is randomly on or off, which gives the sprayed grain.
      Colour runs from `from` to `to` along the shape, also grainy (same colour = solid). Positions are
@@ -350,41 +385,122 @@
     requestAnimationFrame(frame);
   }
 
-  var previous = {};
-  function set(id, n, min) {
-    var str = String(n).padStart(min, '0');
-    if (previous[id] === str) return;
-    previous[id] = str;
-    $(id).innerHTML = str.split('').map(function (c) { return '<span>' + c + '</span>'; }).join('');
+  /* ---------- Dates (always Dutch time, whatever the player's clock zone) ---------- */
+  var DAY = 864e5;
+  function todayUTC() {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return Date.UTC(+p.year, p.month - 1, +p.day);
   }
-
-  function tick() {
-    var rest = Math.max(0, target - Date.now());
-    if (isNaN(rest)) return;
-    var sec = Math.floor(rest / 1000);
-    var d = Math.floor(sec / 86400);
-    var h = Math.floor(sec % 86400 / 3600);
-    var m = Math.floor(sec % 3600 / 60);
-    var s = sec % 60;
-    set('d', d, 2);
-    set('h', h, 2);
-    set('m', m, 2);
-    set('s', s, 2);
-    $('ld').textContent = d === 1 ? 'day' : 'days';
-    $('lh').textContent = h === 1 ? 'hour' : 'hours';
-    $('lm').textContent = m === 1 ? 'minute' : 'minutes';
-    $('ls').textContent = s === 1 ? 'second' : 'seconds';
-
-    if (rest === 0) {
-      $('app').classList.add('done');
-      $('title').textContent = CONFIG.done;
-      startConfetti();
-      return;
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function nextOccurrence(day, month, today) {
+    var y = new Date(today).getUTCFullYear();
+    for (var k = 0; k < 2; k++) {
+      var d = (month === 2 && day === 29 && !isLeap(y + k)) ? 28 : day;   // 29 Feb → 28 Feb
+      var t = Date.UTC(y + k, month - 1, d);
+      if (t >= today) return t;
     }
-    // Tick exactly on the next second boundary so the clock never drifts
-    setTimeout(tick, (rest % 1000) || 1000);
   }
-  tick();
+  function fmt(t, opts) { opts.timeZone = 'UTC'; return new Date(t).toLocaleDateString(T.locale, opts); }
+  function joinNames(names) {
+    return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + T.and + names[names.length - 1];
+  }
+
+  /* ---------- Data ---------- */
+  var birthdays = null;      // [{ name, day, month }] — kept in memory only, never stored on the device
+
+  function demoData() {
+    var t = todayUTC(), out = [];
+    [['Sanne', 0], ['Daan', 1], ['Noor', 3], ['Milan', 3], ['Lotte', 6], ['Bram', 12], ['Fleur', 20]].forEach(function (x) {
+      var d = new Date(t + x[1] * DAY);
+      out.push({ name: x[0], day: d.getUTCDate(), month: d.getUTCMonth() + 1 });
+    });
+    return out;
+  }
+
+  function load() {
+    if (DEMO) { birthdays = demoData(); render(); return; }
+    if (!KEY || !CONFIG.source) { notice(T.noKey); render(); return; }
+    var url = CONFIG.source + (CONFIG.source.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(KEY) + '&t=' + Date.now();
+    fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.error) { notice(T.badKey); birthdays = null; render(); return; }
+        birthdays = data.birthdays || [];
+        notice('');
+        render();
+      })
+      .catch(function () {
+        notice(T.offline);                 // keep showing what we had
+        setTimeout(load, 5 * 60 * 1000);
+      });
+  }
+  function notice(s) { $('notice').textContent = s; }
+
+  /* ---------- Screen ---------- */
+  var partying = false;
+  function render() {
+    var today = todayUTC();
+    $('today').textContent = fmt(today, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('weekTitle').textContent = T.week;
+
+    // Group by day: [{ t, inDays, names }]
+    var byDay = {};
+    (birthdays || []).forEach(function (b) {
+      var t = nextOccurrence(+b.day, +b.month, today);
+      if (t === undefined) return;
+      (byDay[t] = byDay[t] || { t: t, inDays: Math.round((t - today) / DAY), names: [] }).names.push(b.name);
+    });
+    var days = Object.keys(byDay).map(function (k) { return byDay[k]; }).sort(function (a, b) { return a.t - b.t; });
+    var now = days.filter(function (d) { return d.inDays === 0; })[0];
+    var week = days.filter(function (d) { return d.inDays >= 1 && d.inDays <= 7; });
+    var later = days.filter(function (d) { return d.inDays > 7; });
+
+    // Left tile
+    var hero = $('hero');
+    if (now) {
+      var n = now.names.length;
+      hero.className = 'hero tile party';
+      hero.innerHTML =
+        '<span class="pill">' + esc(T.today) + '</span>' +
+        '<div class="big greeting">' + esc(T.happy) + '</div>' +
+        '<h1 class="big' + (n === 2 ? ' s2' : n > 2 ? ' s3' : '') + '">' + esc(joinNames(now.names)) + '!</h1>';
+      if (!partying) { partying = true; startConfetti(); }
+    } else if (days.length) {
+      var next = days[0];
+      hero.className = 'hero tile';
+      hero.innerHTML =
+        '<span class="label">' + esc(T.nextUp) + '</span>' +
+        '<h1 class="big' + (next.names.length > 1 ? ' s2' : '') + '">' + esc(joinNames(next.names)) + '</h1>' +
+        '<span class="when">' + esc(fmt(next.t, { weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' +
+        esc(next.inDays === 1 ? T.tomorrow : T.inDays(next.inDays)) + '</span>';
+    } else {
+      hero.className = 'hero tile empty';
+      hero.innerHTML = birthdays ? '<h1 class="big">' + esc(T.nothing) + '</h1>' : '';
+    }
+
+    // Right column: next 7 days
+    $('week').innerHTML = !birthdays ? '' : week.length ? week.map(function (d) {
+      return '<div class="row tile' + (d.inDays === 1 ? ' soon' : '') + '">' +
+        '<div class="date"><div class="big num">' + fmt(d.t, { day: 'numeric' }) + '</div>' +
+        '<div class="wd">' + esc(fmt(d.t, { weekday: 'short' })) + '</div></div>' +
+        '<div class="name">' + esc(joinNames(d.names)) + '</div>' +
+        '<div class="in">' + esc(d.inDays === 1 ? T.tomorrow : T.inDays(d.inDays)) + '</div></div>';
+    }).join('') : '<div class="none tile">' + esc(T.noWeek) + '</div>';
+
+    $('later').innerHTML = later.length ? esc(T.later) + later.slice(0, 4).map(function (d) {
+      return '<b>' + esc(joinNames(d.names)) + '</b> ' + esc(fmt(d.t, { day: 'numeric', month: 'short' }));
+    }).join(' · ') : '';
+  }
+
+  render();
+  load();
+  setInterval(load, 30 * 60 * 1000);           // fresh data every 30 minutes
+
+  // A new day: start clean (stops yesterday's confetti, starts today's)
+  var dayLoaded = todayUTC();
+  setInterval(function () { if (todayUTC() !== dayLoaded) location.reload(); }, 60 * 1000);
 
   // Keep the screen awake (modern browsers, https only)
   function stayAwake() {
@@ -396,11 +512,11 @@
   });
 
   // Hide the mouse cursor after 3 seconds of no movement
-  var t;
+  var idleTimer;
   function move() {
     document.body.classList.remove('idle');
-    clearTimeout(t);
-    t = setTimeout(function () { document.body.classList.add('idle'); }, 3000);
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 3000);
   }
   document.addEventListener('mousemove', move);
   move();
@@ -411,7 +527,7 @@
     else document.exitFullscreen();
   });
 
-  // Reload every hour so changes on the server reach the TV automatically
+  // Reload every hour so changes to this page reach the TV automatically
   setTimeout(function () { location.reload(); }, 3600 * 1000);
 </script>
 </body>

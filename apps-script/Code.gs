@@ -1,0 +1,58 @@
+/**
+ * Elari birthday calendar — private data source
+ *
+ * Paste this into the Google Sheet that holds the birthdays:
+ *   Extensions → Apps Script → replace everything → Save → Deploy (see README.md).
+ *
+ * Sheet layout (first tab), row 1 = headings:
+ *   A: Name      (first name is enough)
+ *   B: Birthday  (day and month only, e.g. 14-03 — leave out the year)
+ *
+ * The screen only ever gets the names of people whose birthday falls in the
+ * next DAYS_AHEAD days, and only when it sends the right KEY.
+ */
+
+var KEY = 'PUT-YOUR-SECRET-KEY-HERE';   // the same secret as in the PiSignage address after #key=
+var DAYS_AHEAD = 31;
+
+function doGet(e) {
+  var key = e && e.parameter && e.parameter.key;
+  if (KEY.indexOf('PUT-') === 0 || key !== KEY) return out({ error: 'unauthorized' });
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tz = ss.getSpreadsheetTimeZone();
+  var now = new Date();
+  var y = +Utilities.formatDate(now, tz, 'yyyy');
+  var today = Date.UTC(y, +Utilities.formatDate(now, tz, 'M') - 1, +Utilities.formatDate(now, tz, 'd'));
+
+  var list = [];
+  ss.getSheets()[0].getDataRange().getValues().slice(1).forEach(function (row) {
+    var name = String(row[0] || '').trim();
+    var dm = dayMonth(row[1], tz);
+    if (!name || !dm) return;
+    for (var k = 0; k < 2; k++) {
+      var day = (dm[1] === 2 && dm[0] === 29 && !isLeap(y + k)) ? 28 : dm[0];
+      var diff = Math.round((Date.UTC(y + k, dm[1] - 1, day) - today) / 864e5);
+      if (diff >= 0) {
+        if (diff <= DAYS_AHEAD) list.push({ name: name, day: dm[0], month: dm[1] });
+        break;
+      }
+    }
+  });
+  return out({ birthdays: list });
+}
+
+// Accepts a real date cell or text like 14-03, 14/03, 14.03 or 14-03-1990 (the year is ignored)
+function dayMonth(v, tz) {
+  if (v instanceof Date) return [+Utilities.formatDate(v, tz, 'd'), +Utilities.formatDate(v, tz, 'M')];
+  var m = String(v || '').trim().match(/^(\d{1,2})[-\/. ](\d{1,2})/);
+  if (!m) return null;
+  var d = +m[1], mo = +m[2];
+  return (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? [d, mo] : null;
+}
+
+function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
