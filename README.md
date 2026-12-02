@@ -73,4 +73,4 @@ Extra opties, achter de sleutel met `&` ertussen:
 
 - Dubbelklik om volledig scherm aan of uit te zetten. De muis verdwijnt na 3 seconden.
 - Het scherm blijft aan.
-- De namen worden alleen in het geheugen van de browser gehouden, niet op het apparaat opgeslagen.
+- Het scherm onthoudt de laatst opgehaalde lijst (alleen voornamen en dag/maand van de komende weken), zodat hij na een herstart meteen zichtbaar is. Die wordt na 3 dagen of bij een verkeerde sleutel weggegooid.

@@ -146,6 +146,7 @@
   .content.solo #week.many .row { font-size: min(2.4vw, 4vh); }
   .content.solo .none { font-size: min(3vw, 5vh); }
 
+  main.waiting .content { visibility: hidden; }
   .notice { position: fixed; left: 5vw; bottom: 2vh; font-size: min(1.2vw, 2.2vh); color: var(--muted); z-index: 2; }
 
   /* Portrait/narrow (e.g. checking on a phone) */
@@ -410,7 +411,23 @@
   }
 
   /* ---------- Data ---------- */
-  var birthdays = null;      // [{ name, day, month }] — kept in memory only, never stored on the device
+  var birthdays = null;      // [{ name, day, month }]
+
+  /* The last list is remembered on the screen itself, so after a restart it shows at once
+     instead of waiting for Google. It holds only what the screen shows anyway (first names,
+     day and month of the coming weeks) and is thrown away after 3 days or a refused key. */
+  var STORE = 'elari-birthdays';
+  function remember(list) {
+    try { list ? localStorage.setItem(STORE, JSON.stringify({ saved: Date.now(), birthdays: list })) : localStorage.removeItem(STORE); } catch (e) {}
+  }
+  function recall() {
+    try {
+      var c = JSON.parse(localStorage.getItem(STORE));
+      if (c && Date.now() - c.saved < 3 * DAY) return c.birthdays;
+    } catch (e) {}
+    return null;
+  }
+  if (!DEMO && KEY) birthdays = recall();
 
   function demoData() {
     var t = todayUTC(), out = [];
@@ -428,8 +445,9 @@
     fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (data.error) { notice(T.badKey); birthdays = null; render(); return; }
+        if (data.error) { notice(T.badKey); birthdays = null; remember(null); render(); return; }
         birthdays = data.birthdays || [];
+        remember(birthdays);
         notice('');
         render();
       })
@@ -443,6 +461,7 @@
   /* ---------- Screen ---------- */
   var partying = false;
   function render() {
+    $('app').classList.toggle('waiting', !birthdays && !DEMO && !!KEY && !!CONFIG.source && !$('notice').textContent);
     var today = todayUTC();
     $('today').textContent = fmt(today, { weekday: 'long', day: 'numeric', month: 'long' });
     $('weekTitle').textContent = T.week;
