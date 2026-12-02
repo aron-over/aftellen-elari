@@ -14,12 +14,13 @@
 
 var KEY = 'PUT-YOUR-SECRET-KEY-HERE';   // the same secret as in the PiSignage address after #key=
 var DAYS_AHEAD = 31;
+var SHEET_ID = '';   // optional: the ID from the Sheet's address (between /d/ and /edit). Empty = the Sheet this script belongs to.
 
 function doGet(e) {
   var key = e && e.parameter && e.parameter.key;
   if (KEY.indexOf('PUT-') === 0 || key !== KEY) return out({ error: 'unauthorized' });
 
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   var tz = ss.getSpreadsheetTimeZone();
   var now = new Date();
   var y = +Utilities.formatDate(now, tz, 'yyyy');
@@ -44,11 +45,17 @@ function doGet(e) {
 
 // Accepts a real date cell or text like 14-03, 14/03, 14.03 or 14-03-1990 (the year is ignored)
 function dayMonth(v, tz) {
-  if (v instanceof Date) return [+Utilities.formatDate(v, tz, 'd'), +Utilities.formatDate(v, tz, 'M')];
+  if (v && typeof v.getTime === 'function') return [+Utilities.formatDate(v, tz, 'd'), +Utilities.formatDate(v, tz, 'M')];
   var m = String(v || '').trim().match(/^(\d{1,2})[-\/. ](\d{1,2})/);
   if (!m) return null;
   var d = +m[1], mo = +m[2];
   return (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? [d, mo] : null;
+}
+
+// Check in the Apps Script editor: choose "test" at the top, click Run, then look at the log below
+function test() {
+  var r = JSON.parse(doGet({ parameter: { key: KEY } }).getContent());
+  Logger.log(r.error ? 'Key not set' : r.birthdays.length + ' birthdays in the next ' + DAYS_AHEAD + ' days');
 }
 
 function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
