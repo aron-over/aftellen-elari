@@ -145,11 +145,13 @@
     overflow: hidden;
     box-shadow: none !important;
   }
-  .card .wd { font-size: .62em; font-weight: 500; color: var(--muted); }
-  .card .dt { font-size: 1.9em; white-space: nowrap; }
-  .card .name { font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+  .card .dt { font-size: .8em; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .wd { color: var(--muted); }
+  .card .name { font-size: 1.8em; line-height: 1.05; overflow-wrap: anywhere; }
+  .card .name.long { font-size: 1.3em; }
+  .card .name.longer { font-size: 1em; }
   .card.first { background: var(--lilac); color: var(--black); }
-  .card.first .wd { color: var(--black); opacity: .7; }
+  .card.first .wd { color: var(--black); opacity: .65; }
   .none { padding: 3vh 2vw; font-size: min(2vw, 3.6vh); color: var(--muted); grid-column: 1 / -1; align-self: start; }
 
   /* No birthday today: only the upcoming blocks, across the whole screen, a bit lower */
@@ -539,10 +541,11 @@
     w.style.setProperty('--cols', cols);
     w.classList.toggle('small', solo && (cols > 4 || rows > 2));
     w.innerHTML = !birthdays ? '' : n ? week.map(function (d, i) {
+      var names = joinNames(d.names);
       return '<div class="card tile' + (i === 0 ? ' first' : '') + '">' +
-        '<div><div class="wd">' + esc(fmt(d.t, { weekday: 'long' })) + '</div>' +
-        '<div class="big dt">' + esc(fmt(d.t, { day: 'numeric', month: 'short' })) + '</div></div>' +
-        '<div class="name">' + esc(joinNames(d.names)) + '</div></div>';
+        '<div class="dt"><span class="wd">' + esc(fmt(d.t, { weekday: cols > 4 ? 'short' : 'long' })) + '</span> ' +
+          esc(fmt(d.t, { day: 'numeric', month: 'short' })) + '</div>' +
+        '<div class="big name' + (names.length > 16 ? ' longer' : names.length > 8 ? ' long' : '') + '">' + esc(names) + '</div></div>';
     }).join('') : '<div class="none tile">' + esc(T.noWeek) + '</div>';
   }
 
