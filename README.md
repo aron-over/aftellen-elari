@@ -25,7 +25,7 @@ De verjaardagen staan in de **Teamlijst Elari**, tabblad **Teams**:
 
 | Kolom | Kopje | Inhoud |
 |---|---|---|
-| A | Naam | Volledige naam. Op het scherm komt alleen het eerste woord (de voornaam) |
+| A | Naam | Volledige naam. Op het scherm komt alleen het eerste woord (de voornaam). Delen twee mensen een voornaam, dan komt de eerste letter van de achternaam erachter (bv. "Helen T.") |
 | E | Verjaardag (dd-mm) | Alleen dag en maand, bv. `05-12`. Nooit het geboortejaar |
 | F | Roepnaam (alleen invullen als anders) | Alleen als de naam op het scherm anders moet, bv. `Pieter Bas` |
 

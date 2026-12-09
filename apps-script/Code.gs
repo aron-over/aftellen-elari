@@ -39,10 +39,21 @@ function doGet(e) {
   }
   var cName = col(NAME_COL, 0), cBirthday = col(BIRTHDAY_COL, 1), cNick = col(NICK_COL, -1);
 
+  // Name on screen: the nickname, or else the first name. When two people share a first name,
+  // the first letter of the last name is added (e.g. "Helen T." and "Helen C.").
+  function words(row) { return String(row[cName] || '').trim().split(/\s+/).filter(Boolean); }
+  function nickOf(row) { return cNick >= 0 ? String(row[cNick] || '').trim() : ''; }
+  var count = {};
+  rows.slice(1).forEach(function (row) {
+    var w = words(row);
+    if (!nickOf(row) && w.length) count[w[0].toLowerCase()] = (count[w[0].toLowerCase()] || 0) + 1;
+  });
+
   var list = [];
   rows.slice(1).forEach(function (row) {
-    var nick = cNick >= 0 ? String(row[cNick] || '').trim() : '';
-    var name = nick || String(row[cName] || '').trim().split(/\s+/)[0];
+    var w = words(row), nick = nickOf(row);
+    var name = nick || w[0] || '';
+    if (!nick && w.length > 1 && count[w[0].toLowerCase()] > 1) name += ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
     var dm = dayMonth(row[cBirthday], tz);
     if (!name || !dm) return;
     for (var k = -1; k < 2; k++) {
