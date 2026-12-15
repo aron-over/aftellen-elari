@@ -6,10 +6,52 @@
 <title>Birthdays · Elari</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* ================= SETTINGS =================
+     The birthdays are NOT in this file (this site is public). They live in a private
+     Google Sheet; a small Google Apps Script hands out only the coming weeks, and only
+     to someone who knows the secret key. See README.md for the setup.
+
+     Pass the key in the address after a # so it is never sent to GitHub:
+       https://aron-over.github.io/aftellen-elari/#key=YOUR-SECRET-KEY
+     Optional: &lang=nl  &theme=dark  &demo=1 (fake names, to try out the look)
+  */
+  var CONFIG = {
+    source: 'https://script.google.com/macros/s/AKfycbxRShQvFRnVicMsKar0qBSxHa1L-ONYrBEyDAcRtKvthXh3YjVa_NJlUjNbZiEOe8xQ/exec',          // the Apps Script web app address ending in /exec (see README)
+    lang: 'en',          // 'en' or 'nl'
+    theme: 'light'       // 'light' or 'dark'
+  };
+  /* ============================================ */
+
+  var params = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
+  ['source', 'lang', 'theme'].forEach(function (k) { if (params.get(k)) CONFIG[k] = params.get(k); });
+  var KEY = params.get('key') || '';
+  var DEMO = params.has('demo');
+
+  // Ask Google for the birthdays straight away, before anything else on the page loads
+  function request() {
+    var url = CONFIG.source + (CONFIG.source.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(KEY) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); });
+  }
+  var early = (!DEMO && KEY && CONFIG.source) ? request() : null;
+  if (early) early.catch(function () {});
+</script>
 <style>
+  /* Fonts are part of the site itself, so the screen does not wait for Google Fonts (both are SIL Open Font License) */
+  @font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url(fonts/bricolage-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url(fonts/bricolage-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 500; font-display: swap;
+    src: url(fonts/inter-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 500; font-display: swap;
+    src: url(fonts/inter-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
   /* Elari design system — design.elari.nl */
   :root {
     --lilac: #CCB5FF;
@@ -210,26 +252,6 @@
 <div class="notice" id="notice"></div>
 
 <script>
-  /* ================= SETTINGS =================
-     The birthdays are NOT in this file (this site is public). They live in a private
-     Google Sheet; a small Google Apps Script hands out only the coming weeks, and only
-     to someone who knows the secret key. See README.md for the setup.
-
-     Pass the key in the address after a # so it is never sent to GitHub:
-       https://aron-over.github.io/aftellen-elari/#key=YOUR-SECRET-KEY
-     Optional: &lang=nl  &theme=dark  &demo=1 (fake names, to try out the look)
-  */
-  var CONFIG = {
-    source: 'https://script.google.com/macros/s/AKfycbxRShQvFRnVicMsKar0qBSxHa1L-ONYrBEyDAcRtKvthXh3YjVa_NJlUjNbZiEOe8xQ/exec',          // the Apps Script web app address ending in /exec (see README)
-    lang: 'en',          // 'en' or 'nl'
-    theme: 'light'       // 'light' or 'dark'
-  };
-  /* ============================================ */
-
-  var params = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
-  ['source', 'lang', 'theme'].forEach(function (k) { if (params.get(k)) CONFIG[k] = params.get(k); });
-  var KEY = params.get('key') || '';
-  var DEMO = params.has('demo');
 
   var TEXT = {
     en: {
@@ -461,9 +483,9 @@
   function load() {
     if (DEMO) { birthdays = demoData(); render(); return; }
     if (!KEY || !CONFIG.source) { notice(T.noKey); render(); return; }
-    var url = CONFIG.source + (CONFIG.source.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(KEY) + '&t=' + Date.now();
-    fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
-      .then(function (r) { return r.json(); })
+    var pending = early || request();      // the first time: the request that started in <head>
+    early = null;
+    pending
       .then(function (data) {
         if (data.error) { notice(T.badKey); birthdays = null; remember(null); render(); return; }
         birthdays = data.birthdays || [];
