@@ -1,0 +1,39 @@
+name: Update birthdays
+
+# Every 30 minutes: fetch the birthdays from the private Apps Script and save them encrypted
+# as birthdays.json, so the TV screen can show them at once. Also runs on demand (Run workflow).
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: birthdays
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch and encrypt
+        env:
+          BIRTHDAY_KEY: ${{ secrets.BIRTHDAY_KEY }}
+          BIRTHDAY_SOURCE: https://script.google.com/macros/s/AKfycbxRShQvFRnVicMsKar0qBSxHa1L-ONYrBEyDAcRtKvthXh3YjVa_NJlUjNbZiEOe8xQ/exec
+        run: node scripts/update-birthdays.mjs
+      - name: Save if changed
+        run: |
+          if [ -n "$(git status --porcelain birthdays.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add birthdays.json
+            git commit -m "Update birthdays"
+            git push
+          fi
